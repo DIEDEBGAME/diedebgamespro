@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DIEDEB GAMES - PORTAL 2026</title>
+    <style>
+        :root {
+            --neon-green: #ccff00; --neon-blue: #00ffff; --dark-bg: #0a0a0a;
+            --soul-purple: #a349a4; --horror-red: #ff0000; --pc-yellow: #ffff00;
+        }
+        body { margin: 0; background: var(--dark-bg); color: white; font-family: 'Arial Black', sans-serif; text-align: center; }
+        #auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 1000; display: flex; justify-content: center; align-items: center; }
+        .auth-box { background: #111; padding: 30px; border: 2px solid var(--neon-green); border-radius: 20px; width: 320px; }
+        .auth-btn { background: var(--neon-green); color: black; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        #user-bar { background: #000; padding: 12px 20px; border-bottom: 1px solid #222; display: none; justify-content: space-between; align-items: center; font-size: 12px; }
+        header { padding: 40px 20px; }
+        h1 { font-size: clamp(28px, 8vw, 55px); margin: 0; color: var(--neon-green); }
+        .container { padding: 0 15px 50px 15px; max-width: 1100px; margin: 0 auto; }
+        .section-title { text-align: left; color: var(--neon-blue); font-size: 14px; margin: 35px 0 15px 5px; border-left: 3px solid var(--neon-blue); padding-left: 12px; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .game-card { background: #151515; border: 1px solid #222; border-radius: 15px; padding: 20px 5px; text-decoration: none; color: white; transition: 0.2s; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .game-card:hover { border-color: var(--neon-green); transform: translateY(-3px); background: #1a1a1a; }
+        .badge { position: absolute; top: 5px; right: 5px; color: white; font-size: 8px; padding: 2px 6px; border-radius: 5px; font-weight: bold; }
+        .icon { font-size: 28px; margin-bottom: 8px; }
+        .game-name { font-size: 9px; font-weight: bold; text-transform: uppercase; }
+        footer { padding: 40px; color: #333; font-size: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-overlay">
+        <div class="auth-box">
+            <h2 style="color: var(--neon-green);">DIEDEB CLOUD</h2>
+            <input type="text" id="username" placeholder="Usuario" style="width:100%; padding:10px; box-sizing:border-box; background:#000; color:white; border:1px solid #333;">
+            <button class="auth-btn" onclick="handleAuth()">ENTRAR</button>
+        </div>
+    </div>
+
+    <div id="user-bar">
+        <div>USER: <span id="display-user" style="color:var(--neon-green)">-</span></div>
+        <div style="color:#ff3e3e; cursor:pointer" onclick="logout()">CERRAR SESIÓN</div>
+    </div>
+
+    <header><h1>DIEDEB GAMES</h1></header>
+
+    <div class="container">
+        
+        <div class="section-title">📂 GRANDES LANZAMIENTOS</div>
+        <div class="game-grid">
+            <a href="dogcart.html" class="game-card" style="border-color: gold;">
+                <span class="badge" style="background:gold; color:black">NEW</span>
+                <div class="icon">🃏</div>
+                <div class="game-name">DOG CHAMPIONS TCG</div>
+            </a>
+
+            <a href="HOTEL TERROR/hotel_pesadilla.html" class="game-card" style="border-color: var(--horror-red);">
+                <div class="icon">🏨</div>
+                <div class="game-name">HOTEL TERROR</div>
+            </a>
+
+            <a href="BAJOELCIELO/index.html" class="game-card" style="border-color: var(--soul-purple);">
+                <div class="icon">🌌</div>
+                <div class="game-name">BAJO EL CIELO</div>
+            </a>
+        </div>
+
+        <div class="section-title">🕹️ COLECCIÓN DIEDEB</div>
+        <div class="game-grid">
+            <a href="perro.html" class="game-card"><div class="icon">🐕</div><div class="game-name">DOG CHAMPIONS</div></a>
+            <a href="restaurante.html" class="game-card"><div class="icon">🍳</div><div class="game-name">RESTAURANTE CHAFA</div></a>
+            <a href="SABRITAS.html" class="game-card"><div class="icon">🍟</div><div class="game-name">SABRITAS</div></a>
+            <a href="Backrooms.html" class="game-card"><div class="icon">👁️</div><div class="game-name">BACKROOMS</div></a>
+            <a href="mafioso.html" class="game-card"><div class="icon">🕶️</div><div class="game-name">MAFIOSO</div></a>
+            <a href="shooter_diedeb.html" class="game-card"><div class="icon">🔫</div><div class="game-name">SHOOTER</div></a>
+            <a href="futbol_diedeb.html" class="game-card"><div class="icon">⚽</div><div class="game-name">FÚTBOL</div></a>
+            <a href="rpg_bosses.html" class="game-card"><div class="icon">👺</div><div class="game-name">RPG BOSSES</div></a>
+            <a href="juego_imperio.html" class="game-card"><div class="icon">🏰</div><div class="game-name">IMPERIO</div></a>
+            <a href="tecnology simulator.html" class="game-card"><div class="icon">🖥️</div><div class="game-name">TECH SIM</div></a>
+            <a href="hacker_simulator.html" class="game-card"><div class="icon">👨‍💻</div><div class="game-name">HACKER SIM</div></a>
+            <a href="you.html" class="game-card"><div class="icon">🤳</div><div class="game-name">INFLUENCER</div></a>
+            <a href="crea.html" class="game-card"><div class="icon">🛡️</div><div class="game-name">CREA EQUIPO</div></a>
+            <a href="hilux_racing.html" class="game-card"><div class="icon">🛻</div><div class="game-name">HILUX RACING</div></a>
+            <a href="barco_infinito.html" class="game-card"><div class="icon">⛵</div><div class="game-name">BARCO INFINITO</div></a>
+            <a href="infinite_lift.html" class="game-card"><div class="icon">🛗</div><div class="game-name">INFINITE LIFT</div></a>
+            <a href="corre_vida.html" class="game-card"><div class="icon">🏃</div><div class="game-name">CORRE VIDA</div></a>
+        </div>
+    </div>
+
+    <footer>© 2026 DIEDEB GAMES</footer>
+
+    <script>
+        function handleAuth() {
+            const u = document.getElementById('username').value;
+            if(u.length < 2) return alert("Ingresa un usuario");
+            localStorage.setItem('diedeb_session', u);
+            location.reload();
+        }
+        function logout() { localStorage.removeItem('diedeb_session'); location.reload(); }
+        window.onload = () => {
+            const session = localStorage.getItem('diedeb_session');
+            if(session) {
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('user-bar').style.display = 'flex';
+                document.getElementById('display-user').innerText = session.toUpperCase();
+            }
+        };
+    </script>
+</body>
+</html>

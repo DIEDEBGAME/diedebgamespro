@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>DOG CARD - CLASSIC MODE</title>
+    <style>
+        :root {
+            --comun: #4caf50; --raro: #2196f3; --epico: #9c27b0; 
+            --legendario: #ff9800; --mitico: #ffeb3b; --good: #00bcd4;
+            --gold: #ffd700; --red: #ff3333;
+        }
+        body { margin: 0; background: #000; color: white; font-family: 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
+        
+        #hud { 
+            position: fixed; top: 0; width: 100%; height: 70px;
+            background: rgba(0,0,0,0.9); display: flex; justify-content: space-around; 
+            align-items: center; z-index: 1000; border-bottom: 3px solid var(--gold);
+        }
+        .stat-box { text-align: center; }
+        .stat-val { display: block; font-size: 1.4em; font-weight: bold; color: var(--gold); }
+
+        .view { 
+            position: fixed; width: 100%; height: 100%; display: none; 
+            flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle, #1a1a1a, #000); padding-top: 70px;
+            overflow-y: auto;
+        }
+        
+        .btn { 
+            width: 280px; padding: 15px; margin: 10px; border: none; border-radius: 12px; 
+            cursor: pointer; font-weight: bold; text-transform: uppercase; transition: 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); }
+
+        #inv-cont { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 20px; }
+        .card { 
+            width: 170px; height: 250px; background: #111; border: 3px solid #fff; 
+            border-radius: 20px; display: flex; flex-direction: column; align-items: center; 
+            padding: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .card-emoji { font-size: 60px; margin: 15px 0; }
+
+        /* BATALLA ORIGINAL */
+        #battle-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; z-index: 3000; flex-direction: column; align-items: center; justify-content: center; }
+        #battle-area { width: 320px; height: 460px; border: 4px solid #444; position: relative; background: #050505; border-radius: 20px; overflow: hidden; }
+        #enemy-target { position: absolute; font-size: 80px; cursor: crosshair; transition: 0.1s; }
+        .danger-zone { position: absolute; width: 110px; height: 110px; background: rgba(255,0,0,0.7); border-radius: 50%; box-shadow: 0 0 15px red; z-index: 3001; }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <div class="stat-box">🍪 GALLETAS<span id="cookies-val" class="stat-val">60</span></div>
+        <div class="stat-box">⭐ NIVEL<span id="level-val" class="stat-val">1</span></div>
+        <div class="stat-box">🏆 WINS<span id="wins-val" class="stat-val">0/5</span></div>
+    </div>
+
+    <div id="main-menu" class="view" style="display:flex;">
+        <h1 style="color:var(--gold); font-size: 3.5em; margin: 0;">DOG CARD</h1>
+        <button class="btn" style="background:var(--gold)" onclick="showView('shop-view')">🛒 TIENDA</button>
+        <button class="btn" style="background:var(--raro); color:white" onclick="showView('inventory-view')">🎒 MALETÍN</button>
+        <button class="btn" style="background:var(--comun); color:white" onclick="startBattle()">🏟️ PELEAR</button>
+    </div>
+
+    <div id="shop-view" class="view">
+        <div id="shop-cont"></div>
+        <button class="btn" style="background:var(--red); color:white" onclick="showView('main-menu')">VOLVER</button>
+    </div>
+
+    <div id="inventory-view" class="view">
+        <div id="inv-cont"></div>
+        <button class="btn" style="background:var(--red); color:white" onclick="showView('main-menu')">VOLVER</button>
+    </div>
+
+    <div id="battle-screen">
+        <div id="timer" style="font-size: 2em; color: var(--gold);">10s</div>
+        <h2 id="turn-txt">¡ATACA!</h2>
+        <div id="battle-area"><div id="enemy-target">🐺</div></div>
+        <div id="hits-txt" style="margin-top:10px; font-size:1.5em;">GOLPES: 0/3</div>
+        <div id="player-hp-battle" style="color:var(--red); font-weight:bold; margin-top:5px;">TU HP: 100%</div>
+    </div>
+
+<script>
+    let cookies = 60;
+    let level = 1;
+    let winsCount = 0;
+    let inventory = [];
+    let selectedCard = null;
+    let hp = 100;
+    let hits = 0;
+    let timeLeft = 10;
+    let loops = {};
+
+    const dogData = {
+        comun: { p: 15, e: '🐕', c: '#4caf50', n: ['Pug', 'Beagle', 'Chihuahua'] },
+        raro: { p: 25, e: '🐩', c: '#2196f3', n: ['Corgi', 'Shiba', 'Bulldog'] },
+        epico: { p: 40, e: '🐺', c: '#9c27b0', n: ['Husky', 'Akita', 'Samoyedo'] },
+        legendario: { p: 60, e: '🦁', c: '#ff9800', n: ['Pastor', 'Rottweiler', 'Dóberman'] },
+        mitico: { p: 100, e: '🐲', c: '#ffeb3b', n: ['Wolfdog', 'Cerbero', 'Fenrir'] },
+        good: { p: 150, e: '🐶', c: '#00bcd4', n: ['Golden', 'Labrador', 'San Bernardo'] }
+    };
+
+    function showView(id) {
+        document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+        document.getElementById(id).style.display = 'flex';
+        if(id === 'shop-view') renderShop();
+        if(id === 'inventory-view') renderInv();
+    }
+
+    function renderShop() {
+        const c = document.getElementById('shop-cont'); c.innerHTML = "<h2>TIENDA DE CAJAS</h2>";
+        for(let r in dogData) {
+            c.innerHTML += `<div style="background:#222; padding:10px; margin:5px; border-left:5px solid ${dogData[r].c}; width:280px; display:flex; justify-content:space-between; align-items:center;">
+                <b>${r.toUpperCase()}</b> <span>🍪${dogData[r].p}</span> 
+                <button onclick="buy('${r}')" style="background:${dogData[r].c}; border:none; padding:5px; border-radius:5px; cursor:pointer">ABRIR</button>
+            </div>`;
+        }
+    }
+
+    function buy(r) {
+        if(cookies >= dogData[r].p) {
+            cookies -= dogData[r].p;
+            let n = dogData[r].n[Math.floor(Math.random()*dogData[r].n.length)];
+            inventory.push({ name: n, rarity: r, sprite: dogData[r].e });
+            updateHUD(); alert("¡Ganaste un " + n + "!");
+        } else alert("Faltan galletas");
+    }
+
+    function renderInv() {
+        const c = document.getElementById('inv-cont'); c.innerHTML = "";
+        inventory.forEach((card, i) => {
+            c.innerHTML += `<div class="card" style="border-color:${dogData[card.rarity].c}">
+                <b>${card.name}</b><div class="card-emoji">${card.sprite}</div>
+                <button onclick="selectedCard=inventory[${i}]; alert('Equipado')">EQUIPAR</button>
+            </div>`;
+        });
+    }
+
+    function startBattle() {
+        if(!selectedCard) return alert("Equipa un perro");
+        hp = 100; hits = 0;
+        document.getElementById('battle-screen').style.display = "flex";
+        document.getElementById('player-hp-battle').innerText = "TU HP: 100%";
+        faseAtaque();
+    }
+
+    function faseAtaque() {
+        timeLeft = 10;
+        document.getElementById('turn-txt').innerText = "¡ATACA!";
+        document.getElementById('enemy-target').style.display = "block";
+        document.getElementById('hits-txt').innerText = `GOLPES: ${hits}/3`;
+        
+        loops.bot = setInterval(() => {
+            const bot = document.getElementById('enemy-target');
+            bot.style.left = Math.random() * 210 + "px";
+            bot.style.top = Math.random() * 360 + "px";
+        }, 500 - (level * 2));
+
+        loops.timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft + "s";
+            if(timeLeft <= 0) finAtaque();
+        }, 1000);
+
+        document.getElementById('enemy-target').onclick = () => {
+            hits++;
+            document.getElementById('hits-txt').innerText = `GOLPES: ${hits}/3`;
+            if(hits >= 3) win();
+        };
+    }
+
+    function win() {
+        clearInterval(loops.bot); clearInterval(loops.timer);
+        cookies += 10;
+        winsCount++;
+        if(winsCount >= 5) { level++; winsCount = 0; alert("¡SUBISTE AL NIVEL " + level + "!"); }
+        else { alert("¡Victoria! +10 Galletas"); }
+        document.getElementById('battle-screen').style.display = "none";
+        updateHUD();
+        showView('main-menu');
+    }
+
+    function finAtaque() {
+        clearInterval(loops.bot); clearInterval(loops.timer);
+        faseDefensa();
+    }
+
+    function faseDefensa() {
+        document.getElementById('enemy-target').style.display = "none";
+        document.getElementById('turn-txt').innerText = "¡ESQUIVA!";
+        let c = 0;
+        loops.danger = setInterval(() => {
+            spawnDanger(); c++;
+            if(c >= 4) { clearInterval(loops.danger); setTimeout(faseAtaque, 1000); }
+        }, 1100 - (level * 5));
+    }
+
+    function spawnDanger() {
+        const z = document.createElement('div');
+        z.className = "danger-zone";
+        z.style.left = Math.random() * 200 + "px"; z.style.top = Math.random() * 340 + "px";
+        document.getElementById('battle-area').appendChild(z);
+        setTimeout(() => {
+            if(isHitting(z)) { 
+                hp -= 25; 
+                document.getElementById('player-hp-battle').innerText = "TU HP: " + hp + "%";
+                if(hp <= 0) { alert("Derrota..."); location.reload(); }
+            }
+            z.remove();
+        }, 550);
+    }
+
+    let mx, my, down = false;
+    window.onmousemove = e => { mx = e.clientX; my = e.clientY; down = true; }
+    window.ontouchstart = e => { down = true; mx = e.touches[0].clientX; my = e.touches[0].clientY; }
+    
+    function isHitting(el) {
+        if(!down) return false;
+        let r = el.getBoundingClientRect();
+        return (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom);
+    }
+
+    function updateHUD() {
+        document.getElementById('cookies-val').innerText = cookies;
+        document.getElementById('level-val').innerText = level;
+        document.getElementById('wins-val').innerText = winsCount + "/5";
+    }
+    updateHUD();
+</script>
+</body>
+</html>
